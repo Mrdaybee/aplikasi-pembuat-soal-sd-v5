@@ -265,7 +265,13 @@ function getExam(examId) {
         levelKognitif: row[13] || 'C1',
         bobotNilai: Number(row[14]) || 1,
         createdAt: row[15],
-        updatedAt: row[16]
+        updatedAt: row[16],
+        gambarUrl: row[17] || '',
+        gambarKeterangan: row[18] || '',
+        gambarOpsiA: row[19] || '',
+        gambarOpsiB: row[20] || '',
+        gambarOpsiC: row[21] || '',
+        gambarOpsiD: row[22] || ''
       });
     }
   }
@@ -373,10 +379,16 @@ function saveExam(examData, questionsData) {
           q.levelKognitif || 'C1',
           q.bobotNilai || 1,
           q.createdAt || now,
-          now
+          now,
+          q.gambarUrl || '',
+          q.gambarKeterangan || '',
+          q.gambarOpsiA || '',
+          q.gambarOpsiB || '',
+          q.gambarOpsiC || '',
+          q.gambarOpsiD || ''
         ]);
       }
-      sheetQuestions.getRange(sheetQuestions.getLastRow() + 1, 1, newRows.length, 17).setValues(newRows);
+      sheetQuestions.getRange(sheetQuestions.getLastRow() + 1, 1, newRows.length, 23).setValues(newRows);
     }
 
     SpreadsheetApp.flush();

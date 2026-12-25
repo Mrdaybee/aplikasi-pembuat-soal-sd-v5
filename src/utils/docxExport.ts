@@ -479,29 +479,36 @@ export async function exportNaskahSoalDocx(
         }
       }
 
-      // Opsi Jawaban
-      questionParagraphs.push(
-        new Paragraph({
-          indent: { left: 220 },
-          spacing: { after: 15 },
-          children: [new TextRun({ text: `A.  ${q.opsiA || '-'}`, font: 'Times New Roman', size: 21 })],
-        }),
-        new Paragraph({
-          indent: { left: 220 },
-          spacing: { after: 15 },
-          children: [new TextRun({ text: `B.  ${q.opsiB || '-'}`, font: 'Times New Roman', size: 21 })],
-        }),
-        new Paragraph({
-          indent: { left: 220 },
-          spacing: { after: 15 },
-          children: [new TextRun({ text: `C.  ${q.opsiC || '-'}`, font: 'Times New Roman', size: 21 })],
-        }),
-        ...(q.opsiD?.trim() ? [new Paragraph({
-          indent: { left: 220 },
-          spacing: { after: 40 },
-          children: [new TextRun({ text: `D.  ${q.opsiD}`, font: 'Times New Roman', size: 21 })],
-        })] : [])
-      );
+      // Opsi Jawaban, teks dan gambar bila ada
+      for (const opt of ['A', 'B', 'C', 'D'] as const) {
+        const teks = q[`opsi${opt}` as 'opsiA' | 'opsiB' | 'opsiC' | 'opsiD'];
+        const img = q[`gambarOpsi${opt}` as 'gambarOpsiA' | 'gambarOpsiB' | 'gambarOpsiC' | 'gambarOpsiD'];
+        if (opt === 'D' && !teks?.trim() && !img) continue;
+        questionParagraphs.push(
+          new Paragraph({
+            indent: { left: 220 },
+            spacing: { after: 15 },
+            children: [new TextRun({ text: `${opt}.  ${teks || (img ? '' : '-')}`, font: 'Times New Roman', size: 21 })],
+          })
+        );
+        if (img) {
+          const imgBytes = await urlOrBase64ToUint8Array(img);
+          if (imgBytes) {
+            questionParagraphs.push(
+              new Paragraph({
+                indent: { left: 440 },
+                spacing: { before: 15, after: 30 },
+                children: [
+                  new ImageRun({
+                    data: imgBytes,
+                    transformation: { width: Math.round(imageMaxW * 0.6), height: Math.round(imageMaxH * 0.6) },
+                  } as any),
+                ],
+              })
+            );
+          }
+        }
+      }
     }
   }
 

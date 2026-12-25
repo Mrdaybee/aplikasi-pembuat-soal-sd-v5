@@ -44,6 +44,10 @@ export interface Question {
   bobotNilai: number;
   gambarUrl?: string; // Gambar stimulus soal (Base64 atau URL)
   gambarKeterangan?: string; // Keterangan / petunjuk gambar
+  gambarOpsiA?: string; // Gambar opsi A (Base64 atau URL)
+  gambarOpsiB?: string; // Gambar opsi B (Base64 atau URL)
+  gambarOpsiC?: string; // Gambar opsi C (Base64 atau URL)
+  gambarOpsiD?: string; // Gambar opsi D (Base64 atau URL)
 }
 
 export interface ExamDraft {

@@ -94,7 +94,7 @@ export const QuestionEditor: React.FC<QuestionEditorProps> = ({ questions, onCha
   };
 
   // Upload Gambar dari Komputer (Base64)
-  const handleImageUpload = (idx: number, file: File) => {
+  const handleImageUpload = (idx: number, file: File, field: keyof Question = 'gambarUrl') => {
     if (!file) return;
     setImageUploadError(null);
     if (file.size > 2 * 1024 * 1024) {
@@ -105,7 +105,7 @@ export const QuestionEditor: React.FC<QuestionEditorProps> = ({ questions, onCha
     const reader = new FileReader();
     reader.onload = (e) => {
       const base64 = e.target?.result as string;
-      handleUpdateField(idx, 'gambarUrl', base64);
+      handleUpdateField(idx, field, base64);
     };
     reader.readAsDataURL(file);
   };
@@ -772,7 +772,7 @@ export const QuestionEditor: React.FC<QuestionEditorProps> = ({ questions, onCha
                         </div>
 
                         {/* Option D is optional */}
-                        {q.opsiD?.trim() || q.kunciJawaban === 'D' || enabledOptionD.has(q.questionId) ? (
+                        {q.opsiD?.trim() || q.gambarOpsiD || q.kunciJawaban === 'D' || enabledOptionD.has(q.questionId) ? (
                           <div className="flex items-center gap-2">
                             <span className="w-6 h-6 rounded bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center border border-slate-300">
                               D
@@ -792,6 +792,7 @@ export const QuestionEditor: React.FC<QuestionEditorProps> = ({ questions, onCha
                                 updated[actualIdx] = {
                                   ...q,
                                   opsiD: '',
+                                  gambarOpsiD: '',
                                   kunciJawaban: q.kunciJawaban === 'D' ? 'A' : q.kunciJawaban,
                                 };
                                 onChange(updated);
@@ -818,12 +819,37 @@ export const QuestionEditor: React.FC<QuestionEditorProps> = ({ questions, onCha
                         )}
                       </div>
 
+                      {/* Gambar Opsi Jawaban */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        {(['A', 'B', 'C', 'D'] as const).map((opt) => {
+                          const field = (`gambarOpsi${opt}`) as 'gambarOpsiA' | 'gambarOpsiB' | 'gambarOpsiC' | 'gambarOpsiD';
+                          const img = q[field];
+                          if (opt === 'D' && !q.opsiD?.trim() && !img && q.kunciJawaban !== 'D' && !enabledOptionD.has(q.questionId)) return null;
+                          return (
+                            <div key={opt} className="border border-slate-200 rounded-lg p-2 space-y-1.5">
+                              <div className="text-[11px] font-bold text-slate-600">Gambar Opsi {opt}</div>
+                              {img ? (
+                                <>
+                                  <img src={img} alt={`Gambar opsi ${opt}`} className="w-full h-20 object-contain rounded border border-slate-200 bg-white" />
+                                  <button type="button" onClick={() => handleUpdateField(actualIdx, field, '')} className="w-full px-2 py-1 text-[11px] font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-md">Hapus Gambar</button>
+                                </>
+                              ) : (
+                                <label className="block text-center px-2 py-2 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md cursor-pointer">
+                                  Unggah Gambar {opt}
+                                  <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageUpload(actualIdx, f, field); e.target.value = ''; }} />
+                                </label>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+
                       <div className="flex flex-wrap items-center gap-4 bg-blue-50/50 p-2.5 rounded-lg border border-blue-100">
                         <div className="flex items-center gap-2">
                           <CheckCircle2 className="w-4 h-4 text-blue-700" />
                           <label className="text-xs font-bold text-slate-700">Kunci Jawaban PG * :</label>
                           <div className="inline-flex gap-1">
-                            {(['A', 'B', 'C', ...(q.opsiD?.trim() || q.kunciJawaban === 'D' ? ['D' as const] : [])] as const).map((opt) => (
+                            {(['A', 'B', 'C', ...(q.opsiD?.trim() || q.gambarOpsiD || q.kunciJawaban === 'D' ? ['D' as const] : [])] as const).map((opt) => (
                               <button
                                 key={opt}
                                 type="button"

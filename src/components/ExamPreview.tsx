@@ -364,10 +364,19 @@ export const ExamPreview: React.FC<ExamPreviewProps> = ({
                           </div>
                         )}
                         <div className="ml-5 mt-1 space-y-0.5">
-                          <div>A. {q.opsiA}</div>
-                          <div>B. {q.opsiB}</div>
-                          <div>C. {q.opsiC}</div>
-                          {q.opsiD?.trim() && <div>D. {q.opsiD}</div>}
+                          {(['A', 'B', 'C', 'D'] as const).map((opt) => {
+                            const teks = q[`opsi${opt}` as 'opsiA' | 'opsiB' | 'opsiC' | 'opsiD'];
+                            const img = q[`gambarOpsi${opt}` as 'gambarOpsiA' | 'gambarOpsiB' | 'gambarOpsiC' | 'gambarOpsiD'];
+                            if (opt === 'D' && !teks?.trim() && !img) return null;
+                            return (
+                              <div key={opt}>
+                                <div>{opt}. {teks}</div>
+                                {img && (
+                                  <img src={img} alt={`Gambar opsi ${opt}`} className="my-1 ml-4 max-h-24 max-w-full rounded border border-slate-300 object-contain bg-white" />
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     ))}
