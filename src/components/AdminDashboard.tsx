@@ -141,9 +141,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
               Dashboard Pemantauan & Supervisi Pembuat Soal SD
             </h2>
-            <p className="text-sm text-blue-100/80 mt-1 max-w-2xl">
-              SDN KEDUNG DALAM 1 — Pantau progres guru yang sudah menyusun naskah soal 2 kolom, kisi-kisi, kunci jawaban, dan lakukan telaah mutu ujian.
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
