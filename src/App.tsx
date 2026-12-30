@@ -8,6 +8,7 @@ import { ExamPreview } from './components/ExamPreview';
 import { ExportModal } from './components/ExportModal';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AdminLoginModal } from './components/AdminLoginModal';
+import { ProtaPromes } from './components/ProtaPromes';
 import { ExamDraft, ExamIdentity, Question, ExamStatus } from './types';
 import { initialDrafts, getTemplateExam } from './data/sampleExam';
 import { cloudDeleteDraft, cloudListDrafts, cloudLogout, cloudSaveDraft, CloudSession } from './services/cloudApi';
@@ -54,12 +55,12 @@ export default function App() {
     try { const saved = sessionStorage.getItem(STORAGE_KEY_CLOUD_SESSION); return saved ? JSON.parse(saved) : null; }
     catch { return null; }
   });
-  const [pendingProtectedTab, setPendingProtectedTab] = useState<'admin' | 'drafts' | 'editor' | 'preview' | null>(null);
+  const [pendingProtectedTab, setPendingProtectedTab] = useState<'admin' | 'drafts' | 'editor' | 'preview' | 'prota' | null>(null);
   const [draftToDelete, setDraftToDelete] = useState<ExamDraft | null>(null);
   const [toastMessage, setToastMessage] = useState<{ text: string; type?: 'info' | 'success' | 'warning' } | null>(null);
 
   // Default view is for regular user (Editor Soal)
-  const [activeTab, setActiveTab] = useState<'admin' | 'drafts' | 'editor' | 'preview'>('editor');
+  const [activeTab, setActiveTab] = useState<'admin' | 'drafts' | 'editor' | 'preview' | 'prota'>('editor');
   const [autosaveState, setAutosaveState] = useState<'saved' | 'saving' | 'error'>('saved');
   const [lastSavedText, setLastSavedText] = useState<string>('Tersimpan');
   const [isExportModalOpen, setIsExportModalOpen] = useState<boolean>(false);
@@ -322,7 +323,7 @@ export default function App() {
   };
 
   // Admin authentication handlers
-  const handleTabSelect = (tab: 'admin' | 'drafts' | 'editor' | 'preview') => {
+  const handleTabSelect = (tab: 'admin' | 'drafts' | 'editor' | 'preview' | 'prota') => {
     if (!isAuthenticated || (tab === 'admin' && cloudSession?.user.role !== 'admin')) {
       setPendingProtectedTab(tab);
       setIsAdminLoginModalOpen(true);
@@ -496,6 +497,9 @@ export default function App() {
             onLoadTemplate={handleLoadTemplate}
           />
         )}
+
+        {/* Tab 4: Prota dan Promes */}
+        {isAuthenticated && activeTab === 'prota' && <ProtaPromes />}
 
         {/* Tab 3: Pratinjau Dokumen 2 Kolom, Kisi-Kisi, Kunci */}
         {isAuthenticated && activeTab === 'preview' && activeDraft && (

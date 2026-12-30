@@ -11,12 +11,13 @@ import {
   LayoutDashboard,
   ShieldCheck,
   Lock,
-  LogOut
+  LogOut,
+  CalendarRange
 } from 'lucide-react';
 
 interface NavbarProps {
-  activeTab: 'admin' | 'drafts' | 'editor' | 'preview';
-  setActiveTab: (tab: 'admin' | 'drafts' | 'editor' | 'preview') => void;
+  activeTab: 'admin' | 'drafts' | 'editor' | 'preview' | 'prota';
+  setActiveTab: (tab: 'admin' | 'drafts' | 'editor' | 'preview' | 'prota') => void;
   openExportModal: () => void;
   autosaveState: 'saved' | 'saving' | 'error';
   lastSavedText: string;
@@ -54,10 +55,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900 tracking-tight text-base">APLIKASI PEMBUAT SOAL SD</span>
-                <span className="text-[10px] uppercase font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200">GAS Ready</span>
+                <span className="font-bold text-slate-900 tracking-tight text-xs sm:text-base whitespace-nowrap">APLIKASI PEMBUAT SOAL SD</span>
               </div>
-              <p className="text-xs text-slate-500 truncate max-w-xs sm:max-w-sm">
+              <p className="hidden sm:block text-xs text-slate-500 truncate max-w-xs sm:max-w-sm">
                 {activeExamTitle || 'Sistem Otomatisasi Soal 2 Kolom, Kisi-Kisi & Kunci Jawaban'}
               </p>
             </div>
@@ -89,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {isAuthenticated && <button
               id="btn-manual-save"
               onClick={onManualSave}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
               title="Simpan perubahan data saat ini"
             >
               <Save className="w-3.5 h-3.5" />
@@ -104,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               title="Buka dialog ekspor dokumen (Word & PDF)"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Ekspor Word & PDF</span>
+              <span className="hidden sm:inline">Ekspor</span><span className="hidden lg:inline">&nbsp;Word & PDF</span>
             </button>}
 
             {/* Tombol Khusus Admin Login / Logout */}
@@ -208,6 +208,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             {isAuthenticated ? <Eye className="w-4 h-4" /> : <Lock className="w-3.5 h-3.5" />}
             Pratinjau 3 Dokumen
+          </button>
+
+          <button
+            id="tab-nav-prota"
+            onClick={() => setActiveTab('prota')}
+            className={`inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
+              activeTab === 'prota'
+                ? 'border-blue-700 text-blue-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
+            }`}
+          >
+            {isAuthenticated ? <CalendarRange className="w-4 h-4" /> : <Lock className="w-3.5 h-3.5" />}
+            Prota & Promes
           </button>
 
         </div>
